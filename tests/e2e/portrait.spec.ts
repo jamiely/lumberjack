@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Vermilion's cabinet monitor is rotated (1050x1680); a common portrait display is 1080x1920.
+// Portrait monitors may be rotated; a common portrait display is 1080x1920.
 // The 9:16 board must stay entirely on screen and fill the limiting dimension in every scene.
 async function expectBoardFits(page: Page, width: number, height: number) {
   const box = await page.getByTestId('scaled-game-content').boundingBox();

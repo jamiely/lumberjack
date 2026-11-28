@@ -2,6 +2,12 @@ name: Desktop Builds
 
 on:
   workflow_dispatch:
+    inputs:
+      audit_approved:
+        description: 'Confirm privacy, package, media and license audit is complete'
+        type: boolean
+        required: true
+        default: false
   push:
     branches: [ main ]
   pull_request:
@@ -47,7 +53,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.audit_approved && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: latest
@@ -88,7 +94,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attach macOS build to GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.audit_approved && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: latest
@@ -99,7 +105,7 @@ jobs:
           artifactErrorsFailBuild: true
 
   build-linux-desktop:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-macos-desktop
 
     steps:
@@ -128,7 +134,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attach Linux build to GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.audit_approved && github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           tag: latest

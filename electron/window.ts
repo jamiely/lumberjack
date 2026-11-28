@@ -1,5 +1,5 @@
 // Window placement for the cabinet: fill the display the game opens on, whatever its orientation.
-// A fixed 1080x1920 window overflowed shorter portrait monitors (Vermilion's is 1050x1680).
+// A fixed 1080x1920 window overflowed shorter portrait monitors.
 export const FULLSCREEN_FLAG = '--fullscreen'
 
 interface Rectangle {

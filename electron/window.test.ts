@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { windowLayout } from './window'
 
-// Vermilion's rotated monitor with a taskbar along the bottom.
+// A portrait monitor with a taskbar along the bottom.
 const portrait = {
   bounds: { x: 0, y: 0, width: 1050, height: 1680 },
   workArea: { x: 0, y: 0, width: 1050, height: 1632 },
