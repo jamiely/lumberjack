@@ -30,6 +30,22 @@ test('production web build includes every complete source notice without npm on 
   }
 })
 
+test('Git checkout preserves exact notice bytes with Windows autocrlf enabled', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumberjack-notice-checkout-'))
+  try {
+    const names = await readdir(source)
+    execFileSync('git', ['-c', 'core.autocrlf=true', 'checkout-index',
+      `--prefix=${root.replaceAll('\\', '/')}/`, '--',
+      ...names.map(name => `third-party-notices/${name}`)])
+    for (const name of names) {
+      assert.deepEqual(await readFile(join(root, 'third-party-notices', name)),
+        await readFile(new URL(name, source)))
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 for (const platform of ['darwin', 'win32', 'linux']) {
   test(`${platform}: preserve exact target notices, fail closed on missing runtime`, async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumberjack-notices-'))

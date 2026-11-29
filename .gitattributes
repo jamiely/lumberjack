@@ -1,0 +1,2 @@
+# Preserve exact upstream notice bytes even on Windows checkouts.
+third-party-notices/** text eol=lf
