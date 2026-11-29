@@ -150,7 +150,7 @@ Artifacts are generated in `release/`. The Windows build produces `Lumberjack-<v
 
 `third-party-notices/` is the single source of game dependency texts and asset credits. The Vite build copies it to `dist/third-party-notices/`; electron-builder `extraResources` copies it outside ASAR to `resources/third-party-notices/` (macOS: `Lumberjack.app/Contents/Resources/third-party-notices/`). `afterExtract` captures both runtime licenses from the actual target runtime before macOS builder deletes the originals; `afterPack` verifies readable copies. Missing runtime licenses fail packaging. Never substitute a host Chromium bundle. `npm run test:notices` checks production web inclusion and target hooks.
 
-The notice README records Shiru CC0 selection and unresolved artwork/music provenance; it is not a release clearance. Deploy to GitHub Pages (`deploy.yml`) has manual dispatch with no inputs and can deploy from `main`. Do not dispatch a deployment or approve release until the remaining audit gates are satisfied.
+The notice README records Shiru CC0 selection and unresolved artwork/music provenance; it is not a release clearance. GitHub Pages (`deploy.yml`) deploys automatically on pushes to `main` as well as manual dispatch with no inputs. Its deployment is not protected by the desktop audit approval input: pushing or merging to `main` can publish the web build. Confirm the applicable audit gates before publishing.
 
 ### Portrait displays and fullscreen
 
