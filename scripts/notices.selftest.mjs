@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import { URL } from 'node:url'
+import { fileURLToPath, URL } from 'node:url'
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, rename, cp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,11 +9,17 @@ import { afterExtract, afterPack } from './notices.mjs'
 
 const source = new URL('../third-party-notices/', import.meta.url)
 
-test('production web build includes every complete source notice', async () => {
+test('production web build includes every complete source notice without npm on PATH', async () => {
   const { build } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
   assert.equal(build.portable.artifactName, '${productName}-${version}-win-${arch}-portable.${ext}')
   assert.deepEqual(build.extraResources, [{ from: 'third-party-notices', to: 'third-party-notices' }])
-  execFileSync('npm', ['run', 'build:pages'], { stdio: 'pipe' })
+  // npm is a .cmd shim on Windows, not an executable for execFileSync.
+  // Invoke Vite's JS entry with this Node; an empty PATH guards the regression.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'path'))
+  execFileSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], {
+    stdio: 'pipe',
+    env: { ...env, PATH: '', BUILD_TARGET: 'pages' }
+  })
   for (const name of await readdir(source)) {
     assert.deepEqual(await readFile(new URL(`../dist/third-party-notices/${name}`, import.meta.url)),
       await readFile(new URL(name, source)))
