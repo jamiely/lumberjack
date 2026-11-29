@@ -3,6 +3,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+// @ts-expect-error Build-only JavaScript helper, also used by electron-builder.
+import { copyWebNotices } from './scripts/notices.mjs'
 
 export default defineConfig(({ command }) => {
   const base =
@@ -15,6 +17,13 @@ export default defineConfig(({ command }) => {
   return {
     plugins: [
       react(),
+      {
+        name: 'third-party-notices',
+        apply: 'build',
+        writeBundle(options) {
+          return copyWebNotices(options.dir!)
+        }
+      },
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: false,

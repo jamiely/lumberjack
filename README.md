@@ -144,7 +144,13 @@ npm run desktop:dist:win
 npm run desktop:dist:linux
 ```
 
-Artifacts are generated in `release/`. The Windows build produces `Lumberjack-<version>-win-x64-portable.exe` and `Lumberjack-<version>-win-x64-setup.exe`; pushes to `main` publish them to the rolling `latest` GitHub release.
+Artifacts are generated in `release/`. The Windows build produces `Lumberjack-<version>-win-x64-portable.exe` and `Lumberjack-<version>-win-x64-setup.exe`. Desktop Builds (`windows-desktop.yml`) runs on pushes/PRs and manual dispatch; publishing to rolling `latest` requires manual dispatch on `main` with boolean `audit_approved: true` (default false). Keep it false for audit builds. macOS artifacts are `Lumberjack-<version>-mac-<arch>.zip` / `.dmg`; Linux artifacts are `Lumberjack-<version>-linux-x64.AppImage` / `.deb`.
+
+### Distributed notices
+
+`third-party-notices/` is the single source of game dependency texts and asset credits. The Vite build copies it to `dist/third-party-notices/`; electron-builder `extraResources` copies it outside ASAR to `resources/third-party-notices/` (macOS: `Lumberjack.app/Contents/Resources/third-party-notices/`). `afterExtract` captures both runtime licenses from the actual target runtime before macOS builder deletes the originals; `afterPack` verifies readable copies. Missing runtime licenses fail packaging. Never substitute a host Chromium bundle. `npm run test:notices` checks production web inclusion and target hooks.
+
+The notice README records Shiru CC0 selection and unresolved artwork/music provenance; it is not a release clearance. Deploy to GitHub Pages (`deploy.yml`) has manual dispatch with no inputs and can deploy from `main`. Do not dispatch a deployment or approve release until the remaining audit gates are satisfied.
 
 ### Portrait displays and fullscreen
 

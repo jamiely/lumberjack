@@ -15,7 +15,8 @@
     "build:desktop:web": "cross-env BUILD_TARGET=desktop vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test -- --run && npm run lint && npm run test:e2e",
+    "check": "npm run typecheck && npm run test:notices && npm test -- --run && npm run lint && npm run test:e2e",
+    "test:notices": "node --test scripts/notices.selftest.mjs",
     "desktop:build": "tsc -p tsconfig.electron.json",
     "desktop:dev": "npm run desktop:build && concurrently -k \"npm run dev\" \"npm run desktop:dev:electron\"",
     "desktop:dev:electron": "wait-on tcp:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron dist-electron/main.js",
@@ -77,6 +78,11 @@
       "dist-electron/**",
       "package.json"
     ],
+    "extraResources": [
+      { "from": "third-party-notices", "to": "third-party-notices" }
+    ],
+    "afterExtract": "./scripts/notices.mjs",
+    "afterPack": "./scripts/notices.mjs",
     "asar": true,
     "mac": {
       "target": [
