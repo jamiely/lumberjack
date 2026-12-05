@@ -6,6 +6,12 @@ export const GAME = {
   TIME_ADDED_PER_CHOP_SEC: 0.25,
   TIMER_UPDATE_INTERVAL_MS: 100,
   TIMER_WARNING_THRESHOLD_SEC: 1,
+  // The timer drains faster every level so a steady pace stops being enough:
+  // break-even is 4 chops/s at level 1, 8 chops/s from level 6
+  CHOPS_PER_LEVEL: 20,
+  BASE_DRAIN_PER_SEC: 1,
+  DRAIN_INCREASE_PER_LEVEL: 0.2,
+  MAX_DRAIN_PER_SEC: 2,
   MAX_TIME_SEC: 5.0,
   INITIAL_TIME_REMAINING_SEC: 5.0, // Derived from MAX_TIME_SEC
   CHOPPING_STATE_DURATION_MS: 200,

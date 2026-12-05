@@ -8,6 +8,8 @@ import GameBoard from '../GameBoard'
 import ScoreDisplay from '../ScoreDisplay'
 import DebugPanel from '../DebugPanel'
 import { TimerBar } from '../TimerBar'
+import LevelBanner from '../LevelBanner'
+import { levelForScore } from '../../game/Difficulty'
 import type { GameState } from '../../game/GameState'
 import type { CharacterType } from '../../characters'
 import styles from '../../styles/layouts/PlayScreenLayout.module.css'
@@ -19,6 +21,7 @@ interface PlayScreenProps {
 
 export default function PlayScreen({ onGameOver, characterType }: PlayScreenProps) {
   const { gameState, chop, reset, toggleDebugMode, stateMachine } = useGameState()
+  const level = levelForScore(gameState.score)
   
   // Initialize audio event handlers (subscribes to game events)
   useAudioEventHandlers()
@@ -82,8 +85,11 @@ export default function PlayScreen({ onGameOver, characterType }: PlayScreenProp
           <ScoreDisplay 
             score={gameState.score}
             gameOver={gameState.gameOver}
+            level={level}
           />
         </div>
+
+        <LevelBanner level={level} />
 
         {/* Debug Panel Overlay */}
         <div className={styles.debugPanelContainer}>

@@ -134,8 +134,11 @@ export class AudioManager {
           gainNode.gain.linearRampToValueAtTime(volume, this.context!.currentTime + options.fadeIn);
         }
         
-        // Set loop
+        // Set loop and pitch
         source.loop = options.loop ?? false;
+        if (options.playbackRate !== undefined) {
+          source.playbackRate.value = options.playbackRate;
+        }
         
         // Connect nodes
         source.connect(gainNode);
@@ -176,6 +179,27 @@ export class AudioManager {
       // Context is already running, play immediately
       playSoundNow();
     }
+  }
+
+  /** A short synthesized arpeggio, one bright note after another. */
+  playChime(frequencies: number[], volume = 0.3, noteSec = 0.09): void {
+    if (!this.context || !this.masterGain || this.state !== 'ready') return;
+    const context = this.context;
+    const start = context.currentTime;
+    frequencies.forEach((frequency, i) => {
+      const at = start + i * noteSec;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(volume, at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + noteSec * 2.5);
+      oscillator.connect(gain);
+      gain.connect(this.masterGain!);
+      oscillator.start(at);
+      oscillator.stop(at + noteSec * 2.5 + 0.02);
+    });
   }
 
   playBackgroundMusic(assetKey: string): void {

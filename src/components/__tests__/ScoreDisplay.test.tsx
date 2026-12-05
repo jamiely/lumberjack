@@ -31,3 +31,11 @@ describe('ScoreDisplay', () => {
     expect(screen.getByText('100')).toBeInTheDocument()
   })
 })
+describe('ScoreDisplay level readout', () => {
+  it('shows the level from level 2 on', () => {
+    const { rerender } = render(<ScoreDisplay score={5} gameOver={false} level={1} />)
+    expect(screen.queryByText(/LV/)).toBeNull()
+    rerender(<ScoreDisplay score={25} gameOver={false} level={2} />)
+    expect(screen.getByText('LV 2')).toBeInTheDocument()
+  })
+})

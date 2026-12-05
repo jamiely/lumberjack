@@ -3,6 +3,7 @@ import { createInitialGameState } from './GameState'
 import { addNewSegmentToTree } from './TreeSystem'
 import { gameEvents } from './GameEvents'
 import { GAME, TREE } from '../config/constants'
+import { drainRateForScore } from './Difficulty'
 
 export const checkCollision = (
   playerSide: 'left' | 'right', 
@@ -79,7 +80,7 @@ export const updateTimer = (
     return gameState
   }
 
-  const newTimeRemaining = Math.max(0, gameState.timeRemaining - deltaTime)
+  const newTimeRemaining = Math.max(0, gameState.timeRemaining - deltaTime * drainRateForScore(gameState.score))
   
   // Emit timer warning when time is running low (less than 1 second)
   if (newTimeRemaining <= GAME.TIMER_WARNING_THRESHOLD_SEC && gameState.timeRemaining > GAME.TIMER_WARNING_THRESHOLD_SEC) {

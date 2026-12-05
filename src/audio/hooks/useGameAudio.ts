@@ -24,6 +24,27 @@ export const useGameAudio = () => {
       });
     }
   }, [audioManager, settings.audio.enabled, settings.audio.sfxVolume, settings.audio.masterVolume]);
+
+  // The chop at a pitch (1 is as recorded), varied slightly so a run of chops never sounds identical
+  const playChopAtPitch = useCallback((pitch: number) => {
+    if (settings.audio.enabled && audioManager?.isReady) {
+      audioManager.playSound('chop', { 
+        volume: settings.audio.sfxVolume * settings.audio.masterVolume * SOUND_VOLUMES.chop,
+        playbackRate: pitch * (0.94 + Math.random() * 0.12)
+      });
+    }
+  }, [audioManager, settings.audio.enabled, settings.audio.sfxVolume, settings.audio.masterVolume]);
+
+  // Rising arpeggio that climbs a step with each level
+  const playLevelUp = useCallback((level: number) => {
+    if (settings.audio.enabled && audioManager?.isReady) {
+      const root = 392 * Math.pow(2, Math.min(level - 2, 7) / 12);
+      audioManager.playChime(
+        [1, 1.25, 1.5, 2].map(ratio => root * ratio),
+        0.25 * settings.audio.sfxVolume * settings.audio.masterVolume
+      );
+    }
+  }, [audioManager, settings.audio.enabled, settings.audio.sfxVolume, settings.audio.masterVolume]);
   
   const playHitSound = useCallback(() => {
     if (settings.audio.enabled && audioManager?.isReady) {
@@ -65,9 +86,11 @@ export const useGameAudio = () => {
   
   return { 
     playChopSound, 
+    playChopAtPitch,
     playHitSound, 
     playGameOverSound, 
     playTimerWarning,
+    playLevelUp,
     playBackgroundMusic,
     stopBackgroundMusic
   };

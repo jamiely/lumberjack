@@ -57,7 +57,7 @@ Timberman is an arcade-style casual game where players control a lumberjack char
 - **Scoring**: Simple chop counter (number of successful chops)
 - **Session Length**: Target 1-2 minute quick arcade sessions
 - **Continues**: No continues - one life per credit/game
-- **Difficulty**: Static difficulty throughout game (no progression)
+- **Difficulty**: Levels every 20 chops; each level drains the timer faster (see Timer System)
 
 ### Timer System
 - **Countdown**: Constant time drain during gameplay
@@ -166,11 +166,12 @@ interface ArcadeState {
 - **Animation State**: Simple state tracking (idle/chopping/hit)
 - **No Variants**: Single character only for MVP
 
-### 3. Timer System (Static Difficulty)
-- **Progress Bar**: Large, visible countdown bar for arcade viewing
-- **Time Management**: Fixed countdown with consistent chop time bonuses
+### 3. Timer System (Levels)
+- **Progress Bar**: Large, visible countdown bar for arcade viewing; green, then yellow below 60%, then red and pulsing below 30%
+- **Time Management**: Each chop adds 0.25 s (up to 5 s)
+- **Levels**: A new level every 20 chops. The timer drains 1 s/s at level 1 and 0.2 s/s faster per level, up to 2 s/s from level 6, so a steady 4 chops/s keeps up only at level 1 and a run needs 8 chops/s from level 6
+- **Level Up**: A LEVEL N · FASTER! stamp over the tree, a rising arpeggio, an LV readout under the score, and a chop sound that climbs in pitch each level
 - **Warning State**: Visual/audio cue when time is critically low
-- **No Progression**: Static difficulty, no speed increases
 
 ### 4. Basic Effects (Geometric)
 - **Simple Feedback**: Basic color changes or brief animations

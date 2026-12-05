@@ -2,16 +2,19 @@ import type { GameState, AnimatedSegment } from '../GameState'
 import type { GameCommand, GameEvent } from './GameCommand'
 import { checkCollision } from '../GameLogic'
 import { addNewSegmentToTree } from '../TreeSystem'
+import { levelForScore } from '../Difficulty'
 import { GAME, TREE } from '../../config/constants'
 
 export class ChopCommand implements GameCommand {
   private side: 'left' | 'right'
+  private events: GameEvent[] = []
   
   constructor(side: 'left' | 'right') {
     this.side = side
   }
 
   execute(state: GameState): GameState {
+    this.events = []
     if (state.gameOver) {
       return state
     }
@@ -19,6 +22,7 @@ export class ChopCommand implements GameCommand {
     const collision = checkCollision(this.side, state.treeSegments)
     
     if (collision) {
+      this.events = [{ type: 'hit' }, { type: 'gameOver' }]
       return {
         ...state,
         gameOver: true,
@@ -41,11 +45,18 @@ export class ChopCommand implements GameCommand {
       }
     }
 
+    const score = state.score + 1
+    const level = levelForScore(score)
+    this.events = [{ type: 'chop', data: { side: this.side, level } }]
+    if (level > levelForScore(state.score)) {
+      this.events.push({ type: 'levelUp', data: { level } })
+    }
+
     return {
       ...state,
       playerSide: this.side,
       playerState: 'chopping',
-      score: state.score + 1,
+      score,
       treeSegments: addNewSegmentToTree(state.treeSegments),
       animatedSegments: [...state.animatedSegments, animatedSegment],
       timeRemaining: Math.min(state.maxTime, state.timeRemaining + GAME.TIME_ADDED_PER_CHOP_SEC)
@@ -53,12 +64,6 @@ export class ChopCommand implements GameCommand {
   }
 
   getEvents(): GameEvent[] {
-    const events: GameEvent[] = []
-    
-    // We need to check collision during execution to determine events
-    // For now, always emit chop event - collision handling is in execute
-    events.push({ type: 'chop', data: { side: this.side } })
-    
-    return events
+    return this.events
   }
 }
