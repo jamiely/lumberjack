@@ -183,7 +183,7 @@ export class AudioManager {
 
   /** A short synthesized arpeggio, one bright note after another. */
   playChime(frequencies: number[], volume = 0.3, noteSec = 0.09): void {
-    if (!this.context || !this.masterGain || this.state !== 'ready') return;
+    if (!this.context || !this.masterGain || this.state !== 'ready' || volume <= 0) return;
     const context = this.context;
     const start = context.currentTime;
     frequencies.forEach((frequency, i) => {

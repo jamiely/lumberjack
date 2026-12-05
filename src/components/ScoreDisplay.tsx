@@ -10,8 +10,8 @@ export default function ScoreDisplay({ score, level }: ScoreDisplayProps) {
       <div
         key={score}
         data-testid="score"
-        style={{ 
-          marginBottom: '10px', 
+        style={{
+          marginBottom: '10px',
           fontSize: '48px',
           color: '#ffffff',
           fontWeight: 'bold',

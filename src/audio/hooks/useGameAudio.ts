@@ -28,7 +28,7 @@ export const useGameAudio = () => {
   // The chop at a pitch (1 is as recorded), varied slightly so a run of chops never sounds identical
   const playChopAtPitch = useCallback((pitch: number) => {
     if (settings.audio.enabled && audioManager?.isReady) {
-      audioManager.playSound('chop', { 
+      audioManager.playSound('chop', {
         volume: settings.audio.sfxVolume * settings.audio.masterVolume * SOUND_VOLUMES.chop,
         playbackRate: pitch * (0.94 + Math.random() * 0.12)
       });

@@ -221,6 +221,20 @@ describe('AudioManager', () => {
       
       consoleSpy.mockRestore();
     });
+
+    it('plays a chime note per frequency, and nothing when muted', () => {
+      const oscillator = { type: '', frequency: { setValueAtTime: vi.fn() }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+      const createOscillator = vi.fn(() => oscillator);
+      Object.assign(mockAudioContext, { createOscillator });
+      Object.assign(mockGainNode.gain, { exponentialRampToValueAtTime: vi.fn() });
+
+      audioManager.playChime([440, 550, 660], 0);
+      expect(createOscillator).not.toHaveBeenCalled();
+
+      audioManager.playChime([440, 550, 660], 0.3);
+      expect(createOscillator).toHaveBeenCalledTimes(3);
+      expect(oscillator.start).toHaveBeenCalledTimes(3);
+    });
   });
 
   describe('volume control', () => {
