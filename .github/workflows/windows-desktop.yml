@@ -63,6 +63,8 @@ jobs:
           replacesArtifacts: true
           artifactErrorsFailBuild: true
           generateReleaseNotes: true
+          body: |
+            Built from ${{ github.sha }}
 
   build-macos-desktop:
     runs-on: macos-latest
